@@ -60,6 +60,7 @@ import org.fossify.home.extensions.config
 import org.fossify.home.extensions.getDrawableForPackageName
 import org.fossify.home.extensions.homeScreenGridItemsDB
 import org.fossify.home.helpers.ITEM_TYPE_FOLDER
+import org.fossify.home.helpers.LiquidGlass
 import org.fossify.home.helpers.ITEM_TYPE_ICON
 import org.fossify.home.helpers.ITEM_TYPE_SHORTCUT
 import org.fossify.home.helpers.ITEM_TYPE_WIDGET
@@ -1365,12 +1366,21 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
                 pivotX = folderRect.centerX(),
                 pivotY = folderRect.centerY()
             ) {
-                canvas.drawRoundRect(
-                    folderRect,
-                    roundedCornerRadius / folder.scale,
-                    roundedCornerRadius / folder.scale,
-                    folderBackgroundPaint
-                )
+                if (LiquidGlass.isActive(context)) {
+                    LiquidGlass.draw(
+                        canvas,
+                        this@HomeScreenGrid,
+                        folderRect,
+                        roundedCornerRadius / folder.scale
+                    )
+                } else {
+                    canvas.drawRoundRect(
+                        folderRect,
+                        roundedCornerRadius / folder.scale,
+                        roundedCornerRadius / folder.scale,
+                        folderBackgroundPaint
+                    )
+                }
                 val textX = folderRect.left + folderPadding
                 val textY = folderRect.top + folderPadding
                 val staticLayout = StaticLayout.Builder
@@ -1865,8 +1875,9 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
         if (item.id != draggedItem?.id) {
             val drawableX = cell.left + iconMargin
 
+            val glass = LiquidGlass.isActive(context)
             val drawable = if (item.type == ITEM_TYPE_FOLDER) {
-                item.toFolder().generateDrawable()
+                item.toFolder().generateDrawable(withBackground = !glass)
             } else {
                 item.drawable?.constantState?.newDrawable()?.mutate()
             }
@@ -1914,6 +1925,15 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
                         staticLayout.draw(this)
                     }
                 }
+            }
+
+            if (glass && item.type == ITEM_TYPE_FOLDER && drawable != null) {
+                LiquidGlass.draw(
+                    this,
+                    this@HomeScreenGrid,
+                    RectF(drawable.bounds),
+                    iconSize * context.config.glassCorner / 100f
+                )
             }
 
             drawable?.draw(this)
@@ -1979,7 +1999,7 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
                 .filter { it.isSingleCellType() && it.parentId == item.id }
         }
 
-        fun generateDrawable(): Drawable? {
+        fun generateDrawable(withBackground: Boolean = true): Drawable? {
             if (iconSize == 0) {
                 return null
             }
@@ -2001,8 +2021,10 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
                     Path.Direction.CCW
                 )
             }
-            canvas.clipPath(circlePath)
-            canvas.drawPaint(folderIconBackgroundPaint)
+            if (withBackground) {
+                canvas.clipPath(circlePath)
+                canvas.drawPaint(folderIconBackgroundPaint)
+            }
             val folderColumnCount = ceil(sqrt(itemsCount.toDouble())).roundToInt()
             val folderRowCount = ceil(itemsCount.toFloat() / folderColumnCount).roundToInt()
             val scaledCellSize = (iconSize.toFloat() / folderColumnCount)

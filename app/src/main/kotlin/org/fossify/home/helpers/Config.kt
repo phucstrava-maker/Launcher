@@ -45,4 +45,32 @@ class Config(context: Context) : BaseConfig(context) {
     var showHomeAppLabels: Boolean
         get() = prefs.getBoolean(SHOW_HOME_APP_LABELS, true)
         set(showHomeAppLabels) = prefs.edit().putBoolean(SHOW_HOME_APP_LABELS, showHomeAppLabels).apply()
+
+    var glassEnabled: Boolean
+        get() = prefs.getBoolean("glass_enabled", true)
+        set(v) = prefs.edit().putBoolean("glass_enabled", v).apply()
+
+    var glassBlur: Int
+        get() = prefs.getInt("glass_blur", 20)
+        set(v) = prefs.edit().putInt("glass_blur", v).apply()
+
+    var glassRefraction: Int
+        get() = prefs.getInt("glass_refraction", 38)
+        set(v) = prefs.edit().putInt("glass_refraction", v).apply()
+
+    var glassBevel: Int
+        get() = prefs.getInt("glass_bevel", 20)
+        set(v) = prefs.edit().putInt("glass_bevel", v).apply()
+
+    var glassChroma: Int
+        get() = prefs.getInt("glass_chroma", 7)
+        set(v) = prefs.edit().putInt("glass_chroma", v).apply()
+
+    var glassTint: Int
+        get() = prefs.getInt("glass_tint", 10)
+        set(v) = prefs.edit().putInt("glass_tint", v).apply()
+
+    var glassCorner: Int
+        get() = prefs.getInt("glass_corner", 28)
+        set(v) = prefs.edit().putInt("glass_corner", v).apply()
 }

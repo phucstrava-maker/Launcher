@@ -84,6 +84,12 @@
             android:parentActivityName=".activities.SettingsActivity" />
 
         <activity
+            android:name=".activities.GlassSettingsActivity"
+            android:exported="false"
+            android:label="Folder kính lỏng"
+            android:parentActivityName=".activities.SettingsActivity" />
+
+        <activity
             android:name=".activities.HiddenIconsActivity"
             android:exported="false"
             android:label="@string/hidden_icons"
